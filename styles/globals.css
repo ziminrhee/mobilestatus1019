@@ -8,13 +8,20 @@ html,
 body {
   max-width: 100vw;
   overflow-x: hidden;
-  background: white;
+  background: #F9F0F8;
+  font-family: -apple-system, BlinkMacSystemFont, "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 main {
   width: 100%;
   height: 100vh;
-  background: white;
+  background: #F9F0F8;
+}
+
+button, input, textarea, select {
+  font-family: inherit;
 }
 
 /* 애니메이션 */
@@ -51,4 +58,99 @@ main {
 
 *::-webkit-scrollbar-thumb:hover {
   background: #555;
+}
+
+/* Mobile responsive styles */
+@media (max-width: 768px) {
+  .greeting-text {
+    top: 70px !important;
+    left: 40px !important;
+    right: 40px !important;
+  }
+  
+  .keyword-display {
+    bottom: 100px !important;
+    fontSize: 36px !important;
+    padding: 0 20px;
+  }
+  
+  .voice-chat-box {
+    top: 10px !important;
+    right: 10px !important;
+    left: 10px !important;
+    width: auto !important;
+    max-height: 50vh !important;
+    border-radius: 12px !important;
+    overflow-y: auto;
+  }
+  
+  .voice-controls-container {
+    position: fixed !important;
+    bottom: 20px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    margin-top: 0 !important;
+    width: calc(100% - 40px) !important;
+    max-width: 400px !important;
+  }
+  
+  body {
+    overflow: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  main {
+    height: 100vh;
+    height: -webkit-fill-available;
+    touch-action: pan-y pan-x;
+  }
+  
+  /* Make sure canvas is behind but still interactive */
+  canvas {
+    touch-action: none;
+  }
+}
+
+/* Small mobile screens */
+@media (max-width: 480px) {
+  .greeting-text {
+    top: 60px !important;
+    left: 35px !important;
+    right: 35px !important;
+  }
+  
+  .keyword-display {
+    bottom: 90px !important;
+    fontSize: 32px !important;
+  }
+  
+  .voice-chat-box {
+    top: 5px !important;
+    right: 5px !important;
+    left: 5px !important;
+    max-height: 45vh !important;
+  }
+  
+  .voice-controls-container {
+    bottom: 15px !important;
+    width: calc(100% - 20px) !important;
+  }
+}
+
+/* Ensure touch targets are large enough on mobile */
+@media (max-width: 768px) {
+  button {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+}
+
+/* Glassmorphism button hover effects */
+button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.15) !important;
+}
+
+button:active:not(:disabled) {
+  transform: translateY(0px);
 }

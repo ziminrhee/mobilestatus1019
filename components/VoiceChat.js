@@ -87,43 +87,30 @@ const VoiceChat = () => {
   }
 
   return (
-    <div style={styles.container}>
-      <div style={styles.chatBox}>
-        <div style={styles.header}>
-          <h2 style={styles.title}>{DEFAULT_AI.name}</h2>
-          <button onClick={clearHistory} style={styles.clearButton}>
-            대화 초기화
-          </button>
+    <div className="voice-chat-container" style={styles.container}>
+      {/* Greeting text at top left - always visible when no conversation */}
+      {conversationHistory.length === 0 && (
+        <div className="greeting-text" style={styles.greetingContainer}>
+          <div style={styles.greetingHeader}>{DEFAULT_AI.greeting}</div>
+          <div style={styles.greetingSubheader}>{DEFAULT_AI.subGreeting}</div>
         </div>
-
-        <div style={styles.aiDescription}>
-          <p style={styles.descriptionText}>{DEFAULT_AI.description}</p>
-          <div style={styles.devicesContainer}>
-            {DEFAULT_AI.smartHomeDevices.map((device, index) => (
-              <span key={index} style={styles.deviceBadge}>
-                {device}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div style={styles.messagesContainer}>
-          {!isSupported && (
-            <div style={styles.warningMessage}>
-              ⚠️ 이 브라우저는 음성 인식을 지원하지 않습니다. Chrome, Edge, Safari를 사용해주세요.
-            </div>
-          )}
-          {error && (
-            <div style={styles.errorMessage}>
-              ❌ {error}
-            </div>
-          )}
-          {conversationHistory.length === 0 ? (
-            <div style={styles.emptyState}>
-              {DEFAULT_AI.greeting}
-            </div>
-          ) : (
-            conversationHistory.map((msg, index) => (
+      )}
+      
+      {/* Chat box - only visible when there's conversation */}
+      {conversationHistory.length > 0 && (
+        <div className="voice-chat-box" style={styles.chatBox}>
+          <div style={styles.messagesContainer}>
+            {!isSupported && (
+              <div style={styles.warningMessage}>
+                ⚠️ 이 브라우저는 음성 인식을 지원하지 않습니다. Chrome, Edge, Safari를 사용해주세요.
+              </div>
+            )}
+            {error && (
+              <div style={styles.errorMessage}>
+                ❌ {error}
+              </div>
+            )}
+            {conversationHistory.map((msg, index) => (
               <div
                 key={index}
                 style={{
@@ -136,45 +123,42 @@ const VoiceChat = () => {
                 </div>
                 <div style={styles.messageContent}>{msg.content}</div>
               </div>
-            ))
-          )}
-          {isProcessing && (
-            <div style={styles.processingMessage}>
-              <div style={styles.loader}></div>
-              <span>처리 중...</span>
-            </div>
-          )}
+            ))}
+            {isProcessing && (
+              <div style={styles.processingMessage}>
+                <div style={styles.loader}></div>
+                <span>처리 중...</span>
+              </div>
+            )}
+          </div>
         </div>
+      )}
+      
+      {/* 화면 하단 중앙에 키워드 표시 */}
+      {transcript && !isProcessing && (
+        <div className="keyword-display" style={styles.keywordDisplay}>
+          {transcript}
+        </div>
+      )}
 
-        <div style={styles.controls}>
-          {transcript && isListening && (
-            <div style={styles.transcribed}>
-              <strong>듣는 중...</strong>
-            </div>
-          )}
-          {transcript && !isListening && !isProcessing && (
-            <div style={styles.transcribed}>
-              <strong>인식됨:</strong> {transcript}
-            </div>
-          )}
-          <button
-            onClick={handleRecordToggle}
-            disabled={isProcessing || !isSupported}
-            style={{
-              ...styles.recordButton,
-              ...(isListening ? styles.recordingButton : {}),
-              ...(isProcessing || !isSupported ? styles.disabledButton : {}),
-            }}
-          >
-            {isListening ? '🔴 인식 중지' : '🎤 음성 인식 시작'}
-          </button>
-          {isListening && (
-            <div style={styles.recordingIndicator}>
-              <span style={styles.pulse}></span>
-              듣는 중...
-            </div>
-          )}
-        </div>
+      <div className="voice-controls-container" style={styles.controlsContainer}>
+        <button
+          onClick={handleRecordToggle}
+          disabled={isProcessing || !isSupported}
+          style={{
+            ...styles.recordButton,
+            ...(isListening ? styles.recordingButton : {}),
+            ...(isProcessing || !isSupported ? styles.disabledButton : {}),
+          }}
+        >
+          {isListening ? '인식 중지' : '음성 인식 시작'}
+        </button>
+        {isListening && (
+          <div style={styles.recordingIndicator}>
+            <span style={styles.pulse}></span>
+            듣는 중...
+          </div>
+        )}
       </div>
     </div>
   )
@@ -183,19 +167,32 @@ const VoiceChat = () => {
 const styles = {
   container: {
     position: 'fixed',
-    top: '20px',
-    right: '20px',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
     zIndex: 1000,
-    width: '500px',
-    maxHeight: '85vh',
+    pointerEvents: 'none',
+  },
+  greetingContainer: {
+    position: 'absolute',
+    top: '40px',
+    left: '40px',
+    pointerEvents: 'none',
   },
   chatBox: {
+    position: 'absolute',
+    top: '20px',
+    right: '20px',
+    width: '500px',
+    maxHeight: '85vh',
     backgroundColor: 'rgba(255, 255, 255, 0.95)',
     borderRadius: '16px',
     boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)',
     overflow: 'hidden',
     display: 'flex',
     flexDirection: 'column',
+    pointerEvents: 'auto',
   },
   header: {
     padding: '20px',
@@ -253,9 +250,25 @@ const styles = {
   },
   emptyState: {
     textAlign: 'center',
-    color: '#999',
     padding: '40px 20px',
-    fontSize: '14px',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '12px',
+    alignItems: 'center',
+  },
+  greetingHeader: {
+    fontSize: '28px',
+    fontWeight: '600',
+    color: '#2D2D2D',
+    lineHeight: '1.4',
+    marginBottom: '8px',
+    whiteSpace: 'pre-line',
+  },
+  greetingSubheader: {
+    fontSize: '16px',
+    fontWeight: '400',
+    color: '#666',
+    lineHeight: '1.5',
   },
   warningMessage: {
     padding: '12px',
@@ -317,45 +330,74 @@ const styles = {
     borderRadius: '50%',
     animation: 'spin 1s linear infinite',
   },
-  controls: {
-    padding: '20px',
-    borderTop: '1px solid #eee',
+  keywordDisplay: {
+    position: 'fixed',
+    bottom: '120px',
+    left: '50%',
+    transform: 'translateX(-50%)',
+    fontSize: '48px',
+    fontWeight: '700',
+    color: '#FFFFFF',
+    textAlign: 'center',
+    pointerEvents: 'none',
+    zIndex: 999,
+    textShadow: '0 4px 20px rgba(0, 0, 0, 0.3)',
+    letterSpacing: '0.02em',
+  },
+  controlsContainer: {
+    marginTop: '16px',
     display: 'flex',
     flexDirection: 'column',
     gap: '12px',
+    alignItems: 'center',
+    pointerEvents: 'auto',
   },
   transcribed: {
     fontSize: '12px',
-    color: '#666',
-    padding: '8px',
-    backgroundColor: '#f9f9f9',
-    borderRadius: '6px',
+    color: '#fff',
+    padding: '8px 16px',
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    backdropFilter: 'blur(10px)',
+    borderRadius: '20px',
+    border: '1px solid rgba(255, 255, 255, 0.3)',
   },
   recordButton: {
-    padding: '14px 24px',
+    padding: '16px 40px',
     fontSize: '16px',
-    fontWeight: 'bold',
-    backgroundColor: '#A50034',
-    color: 'white',
-    border: 'none',
-    borderRadius: '12px',
+    fontWeight: '600',
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    backdropFilter: 'blur(10px)',
+    WebkitBackdropFilter: 'blur(10px)',
+    color: '#000',
+    border: '1px solid rgba(255, 255, 255, 0.2)',
+    borderRadius: '50px',
     cursor: 'pointer',
-    transition: 'all 0.2s',
+    transition: 'all 0.3s ease',
+    boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.1)',
   },
   recordingButton: {
-    backgroundColor: '#FF3B30',
+    backgroundColor: 'rgba(255, 59, 48, 0.3)',
+    border: '1px solid rgba(255, 59, 48, 0.5)',
+    boxShadow: '0 8px 32px 0 rgba(255, 59, 48, 0.3)',
+    color: '#FFF',
   },
   disabledButton: {
-    backgroundColor: '#ccc',
+    backgroundColor: 'rgba(200, 200, 200, 0.2)',
     cursor: 'not-allowed',
+    opacity: 0.5,
   },
   recordingIndicator: {
     display: 'flex',
     alignItems: 'center',
     gap: '8px',
-    color: '#FF3B30',
+    color: 'white',
     fontSize: '14px',
-    fontWeight: 'bold',
+    fontWeight: '600',
+    padding: '8px 16px',
+    backgroundColor: 'rgba(255, 59, 48, 0.2)',
+    backdropFilter: 'blur(10px)',
+    borderRadius: '20px',
+    border: '1px solid rgba(255, 59, 48, 0.3)',
   },
   pulse: {
     width: '8px',

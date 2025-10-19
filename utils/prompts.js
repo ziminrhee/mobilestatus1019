@@ -4,7 +4,8 @@ export const FURON_PERSONALITY = {
   description: "한국예술종합학교와 LG가 협력하여 개발한 공감형 지능 스마트홈 가이드",
   
   // Default greeting
-  greeting: "안녕하세요! 저는 퓨론이에요. 오늘 기분이 어떠신가요?",
+  greeting: "안녕하세요,\n오늘 기분은 어떠신가요?",
+  subGreeting: "한 단어로 표현해주세요!",
   
   // Placeholder text
   placeholder: "오늘 기분은 어떠신가요?",
